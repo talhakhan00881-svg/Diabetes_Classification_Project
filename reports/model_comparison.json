@@ -1,0 +1,20 @@
+[
+  {
+    "Model": "Logistic Regression",
+    "Accuracy": 0.96,
+    "Precision": 0.9855769230769231,
+    "Recall": 0.9520123839009288
+  },
+  {
+    "Model": "Random Forest",
+    "Accuracy": 1.0,
+    "Precision": 1.0,
+    "Recall": 1.0
+  },
+  {
+    "Model": "Support Vector Machine",
+    "Accuracy": 0.958,
+    "Precision": 0.9808917197452229,
+    "Recall": 0.9535603715170279
+  }
+]
