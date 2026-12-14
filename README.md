@@ -1,92 +1,225 @@
-# Diabetes Classification using Scikit-learn, Git and DVC
+# Diabetes Classification Using Scikit-learn, Git and DVC
 
-## Dataset
-The supplied `synthetic_diabetes.xlsx` contains 5,000 rows and 16 columns. The target is `diabetes` (0 = class 0, 1 = class 1). The feature columns are all columns except `diabetes`.
+## 1. Project Overview
 
-## Environment setup (Windows PowerShell)
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+This project implements a machine learning pipeline for diabetes classification using Python and Scikit-learn.
+
+The project demonstrates data preprocessing, class imbalance handling, machine learning model training, model evaluation, version control with Git and dataset/model tracking with DVC.
+
+## 2. Dataset Description
+
+- Dataset: `synthetic_diabetes.xlsx`
+- Total records: 5,000
+- Total columns: 16
+- Target column: `diabetes`
+- Class 0: Non-diabetic
+- Class 1: Diabetic
+
+The remaining columns are used as input features.
+
+**Note:** This project uses a synthetic dataset for educational purposes.
+
+## 3. Technologies Used
+
+- Python
+- Pandas and NumPy
+- Scikit-learn
+- Imbalanced-learn (SMOTE)
+- Git and GitHub
+- DVC (Data Version Control)
+- Joblib
+
+## 4. Data Preprocessing Workflow
+
+The project follows these preprocessing steps:
+
+1. Load the synthetic diabetes dataset.
+2. Separate input features and target variable.
+3. Split the dataset into training and testing sets using an 80/20 stratified split.
+4. Apply Min-Max Scaling to normalize the feature values.
+5. Apply SMOTE only to the scaled training data to handle class imbalance.
+6. Keep the original test dataset unchanged for final evaluation.
+
+**Important:** The scaler is fitted only on training data, and SMOTE is never applied to the test dataset.
+
+## 5. Machine Learning Models
+
+Three classification algorithms are implemented:
+
+1. Logistic Regression
+2. Random Forest Classifier
+3. Support Vector Machine (SVM)
+
+Each model is trained using the processed training data.
+
+The trained models are saved in Joblib format.
+
+## 6. Model Evaluation
+
+All three models are evaluated using the original, untouched test dataset.
+
+The evaluation metrics include:
+
+- Accuracy
+- Precision
+- Recall
+
+### Evaluation Results
+
+| Model | Accuracy | Precision | Recall |
+|---|---:|---:|---:|
+| Logistic Regression | 96.00% | 98.56% | 95.20% |
+| Random Forest | 100.00% | 100.00% | 100.00% |
+| Support Vector Machine | 95.80% | 98.09% | 95.36% |
+
+The Random Forest classifier achieved the highest reported performance on this synthetic dataset.
+
+**Note:** The 100% Random Forest result should be interpreted cautiously. Performance on synthetic data does not guarantee similar results on real-world medical data.
+
+Detailed results are available in:
+
+- `reports/model_comparison.csv`
+- `reports/model_comparison.json`
+
+## 7. Project Structure
+
+```text
+diabetes_classification_project/
+│
+├── data/
+│   ├── raw/
+│   │   ├── synthetic_diabetes.xlsx
+│   │   ├── synthetic_diabetes.xlsx.dvc
+│   │   └── .gitignore
+│   │
+│   └── processed/
+│       └── processed.dvc
+│
+├── models/
+│   └── models.dvc
+│
+├── reports/
+│   ├── model_comparison.csv
+│   └── model_comparison.json
+│
+├── src/
+│   ├── preprocess.py
+│   └── train.py
+│
+├── Diabetes_Classification.ipynb
+├── requirements.txt
+├── README.md
+└── .dvc/
 ```
 
-If PowerShell blocks activation, run this once in the current terminal:
+## 8. Environment Setup
+
+Open Windows PowerShell in the project directory.
+
+Create a virtual environment:
+
+```powershell
+py -m venv .venv
+```
+
+Activate the environment:
+
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-## Workflow
-1. `src/preprocess.py` reads the Excel file and uses an 80/20 stratified split (`random_state=42`).
-2. `MinMaxScaler` is fitted only on training features. The fitted scaler transforms both train and test data.
-3. SMOTE is fitted/applied only to the scaled training data. The test set is never resampled.
-4. `src/train.py` trains Logistic Regression, Random Forest and Support Vector Machine.
-5. All models are evaluated on the original, untouched test labels/features using accuracy, precision and recall. Positive class is `1`.
-6. Models are saved as `.joblib`; metrics are saved in `reports/model_comparison.csv`.
+Install project dependencies:
 
-## Run
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## 9. Run the Project
+
+Run preprocessing:
+
 ```powershell
 python src/preprocess.py
+```
+
+Train and evaluate the models:
+
+```powershell
 python src/train.py
 ```
 
-## DVC tracking
-Initialize DVC once:
+The processed datasets, trained models and evaluation reports are saved in their respective directories.
+
+## 10. Git and GitHub Version Control
+
+Git is used to maintain project source code and documentation.
+
+GitHub repository:
+
+https://github.com/talhakhan00881-svg/Diabetes_Classification_Project
+
+Useful commands:
+
+```powershell
+git status
+git add .
+git commit -m "Update diabetes classification project"
+git push origin main
+```
+
+## 11. DVC Data and Model Tracking
+
+DVC is used to track datasets and trained machine learning models.
+
+The project tracks:
+
+- Raw dataset: `data/raw/synthetic_diabetes.xlsx`
+- Processed datasets: `data/processed/`
+- Trained models: `models/`
+
+DVC tracking commands used:
+
 ```powershell
 dvc init
-```
-Track the source dataset:
-```powershell
 dvc add data/raw/synthetic_diabetes.xlsx
+dvc add data/processed
+dvc add models
 ```
-Track processed dataset versions:
+
+DVC generates `.dvc` metadata files and corresponding `.gitignore` entries.
+
+The metadata files are maintained in Git, while the actual data and model contents are stored in the local DVC cache.
+
+Check DVC tracking status:
+
 ```powershell
-dvc add data/processed/train_original.csv
-dvc add data/processed/test_original.csv
-dvc add data/processed/train_scaled.csv
-dvc add data/processed/test_scaled.csv
-dvc add data/processed/train_smote.csv
+dvc status
 ```
-After running training, track all trained models:
+
+To upload tracked data to a configured DVC remote:
+
 ```powershell
-dvc add models/logistic_regression.joblib
-dvc add models/random_forest.joblib
-dvc add models/support_vector_machine.joblib
-```
-DVC creates `.dvc` pointer files. Commit those pointer files to Git; the large data/model contents stay in DVC cache (and can be pushed to a configured remote).
-
-## GitHub
-```powershell
-git init
-git add .
-git commit -m "Initial diabetes classification project"
-```
-Create an empty repository on GitHub, then connect it (replace the URL with your own):
-```powershell
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/diabetes-classification-dvc.git
-git push -u origin main
+dvc push
 ```
 
-## Evidence for submission
-Capture screenshots showing:
-- `dvc status` (no changes after tracking)
-- `dvc list` is not a general local listing command; show the `.dvc` files in Explorer instead.
-- `git status` and the GitHub repository page with source code, README and `.dvc` pointer files.
-- If a DVC remote is configured: `dvc push` output and remote configuration.
+A DVC remote must be configured and authenticated before this upload command can succeed.
 
-## Important
-Do not apply SMOTE to the test set. Do not fit the scaler on the complete dataset. The test set is used only for final evaluation.
+## 12. Evidence for Assignment Submission
 
-## Reference run results
+The following evidence should be included:
 
-The included pipeline was run on the supplied dataset with `random_state=42`:
+1. Screenshot of successful `dvc status` output.
+2. Screenshot showing DVC metadata files.
+3. Screenshot of `git status` showing a clean working tree.
+4. GitHub repository screenshot showing source code, README and DVC metadata files.
+5. DVC remote upload evidence, if remote storage is required by the instructor.
 
-| Model | Accuracy | Precision | Recall |
-|---|---:|---:|---:|
-| Logistic Regression | 0.9600 | 0.9856 | 0.9520 |
-| Random Forest | 1.0000 | 1.0000 | 1.0000 |
-| Support Vector Machine | 0.9580 | 0.9809 | 0.9536 |
+## 13. Conclusion
 
-The Random Forest result is unusually high (1.0000 on all three metrics) for this synthetic dataset. Report the measured result honestly; do not claim this guarantees real-world performance.
+This project demonstrates an end-to-end diabetes classification workflow using Scikit-learn, including data preprocessing, class imbalance handling, model training and evaluation.
+
+Git and GitHub are used for source code version control, while DVC is used to track datasets and trained machine learning models.
+
+The project provides practical experience with essential machine learning and MLOps concepts.
