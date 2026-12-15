@@ -206,17 +206,7 @@ dvc push
 
 A DVC remote must be configured and authenticated before this upload command can succeed.
 
-## 12. Evidence for Assignment Submission
-
-The following evidence should be included:
-
-1. Screenshot of successful `dvc status` output.
-2. Screenshot showing DVC metadata files.
-3. Screenshot of `git status` showing a clean working tree.
-4. GitHub repository screenshot showing source code, README and DVC metadata files.
-5. DVC remote upload evidence, if remote storage is required by the instructor.
-
-## 13. Conclusion
+## 12. Conclusion
 
 This project demonstrates an end-to-end diabetes classification workflow using Scikit-learn, including data preprocessing, class imbalance handling, model training and evaluation.
 
